@@ -1,0 +1,70 @@
+Power Query Transformations Documentation
+
+This document outlines the structural and cleansing transformations applied to the data sources within Power Query to ensure data model integrity and proper alignment with the Financial Reporting logic.
+
+✅ Table: _JournalEntries
+
+Purpose: Core transactional table used for generating the Trial Balance and financial statements.
+
+Transformations Applied:
+
+- Date Format Standardization
+
+	Converted all date fields to proper Date type.
+
+	This enables accurate time intelligence and supports the Calendar dimension.
+
+	The Calendar table boundaries are derived via:
+
+		MIN(JournalEntries[Date]) → Calendar start date
+
+		MAX(JournalEntries[Date]) → Calendar end date
+
+- Master Ledger Mapping
+
+	Performed a merge with _MasterLedger based on the SubLedger column.
+
+	The merge retrieves the primary GL account ID associated with each SubLedger account.
+
+	This enables the relationship to the _MappingOrder table, ensuring each transaction is classified correctly into the Balance Sheet structure.
+
+Outcome:
+Transactions are now fully mapped, date-validated, and structurally traceable through the chart of accounts into the reporting hierarchy.
+
+
+✅ Table: _MappingOrder
+
+Purpose: Defines the reporting presentation sequence for the Balance Sheet hierarchy based on levels.
+
+Transformations Applied:
+
+- Sorting by Display Level
+
+	Sorted the table by the Level_3 column, which controls the financial statement ordering (1, 2, 3, …).
+
+	Prevents alphabetical sorting during reporting — ensures proper account grouping and corporate order.
+
+Outcome:
+Matrix visuals present the Balance Sheet using the intended hierarchical sequence aligned with financial statement conventions.
+
+
+
+✅ Table: _MasterLedger
+
+Purpose: Serves as the reference Chart of Accounts dataset.
+
+Transformations Applied:
+
+	No transformations were required at this stage.
+
+	The table is maintained as-is to preserve GL integrity and audit traceability back to the source system.
+
+Outcome:
+This table functions as the authoritative static reference for account structure and classification.
+
+
+✅ Additional Notes
+
+	No column deletions were performed—data lineage is preserved.
+
+	All transformations are documented to ensure audit transparency and compliance.
